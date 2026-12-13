@@ -39,11 +39,21 @@ def _resolve_vault(explicit: str | None) -> tuple[Path, str | None]:
     return Path.cwd().resolve(), None
 
 
+def _safe_print(text: str, *, file: Any = None) -> None:
+    stream = file if file is not None else sys.stdout
+    try:
+        print(text, file=stream)
+    except UnicodeEncodeError:
+        enc = getattr(stream, "encoding", None) or "utf-8"
+        safe = text.encode(enc, errors="replace").decode(enc, errors="replace")
+        print(safe, file=stream)
+
+
 def _emit(payload: Any, *, human: bool, human_lines: list[str] | None = None) -> None:
     if human and human_lines is not None:
-        print("\n".join(human_lines))
+        _safe_print("\n".join(human_lines))
     else:
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        _safe_print(json.dumps(payload, ensure_ascii=False, indent=2))
 
 
 def _load_json_input(file_path: str | None) -> dict[str, Any]:
@@ -324,6 +334,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        reconf = getattr(stream, "reconfigure", None)
+        if callable(reconf):
+            try:
+                reconf(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
     parser = build_parser()
     args = parser.parse_args(argv)
     if not args.command:

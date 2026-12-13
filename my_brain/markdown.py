@@ -82,7 +82,8 @@ def validate_utf8_text(text: str, *, allow_nul: bool = False) -> str:
 def decode_strict_utf8(raw: bytes) -> str:
     """Decode strict UTF-8 (supporting optional BOM) and reject NUL or CESU-8 surrogates."""
     if b"\x00" in raw:
-        raise Utf8InputError(f"NUL byte at offset {raw.index(b'\\x00')}")
+        nul_pos = raw.index(b"\x00")
+        raise Utf8InputError(f"NUL byte at offset {nul_pos}")
     try:
         text = raw.decode("utf-8-sig", errors="strict")
     except UnicodeDecodeError as exc:
