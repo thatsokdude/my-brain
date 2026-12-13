@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run zero-dependency test suite
+        run: python scripts/run_tests.py
+      - name: Build verifiable release ZIP and SHA-256
+        run: python scripts/build_release.py
+      - name: Publish GitHub Release with assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" dist/*.zip dist/*.sha256 \
+            --title "My Brain ${TAG}" \
+            --generate-notes
