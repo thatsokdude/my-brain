@@ -208,18 +208,20 @@ def note_create(
         if finding:
             raise StoreError(f"Secret blocked in note content: {finding.kind}")
 
-    meta = dict(metadata or {})
-    meta.pop("idempotency_key", None)
-    if "updated_at" not in meta:
-        meta["updated_at"] = _now_iso()
+    caller_meta = dict(metadata or {})
+    caller_meta.pop("idempotency_key", None)
 
     req_fingerprint = sha256_bytes(
         json.dumps(
-            {"op": "note-create", "source": norm, "text": text, "metadata": meta, "evidence_refs": evidence_refs or []},
+            {"op": "note-create", "source": norm, "text": text, "metadata": caller_meta, "evidence_refs": evidence_refs or []},
             sort_keys=True,
             ensure_ascii=False,
         ).encode("utf-8")
     )
+
+    meta = dict(caller_meta)
+    if "updated_at" not in meta:
+        meta["updated_at"] = _now_iso()
 
     with vault_writer_lock(engine.vault_root):
         if key:

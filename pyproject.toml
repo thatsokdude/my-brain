@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "my-brain"
-version = "1.0.0"
+version = "1.0.1"
 description = "Your open-source, local-first, multilingual AI second brain — persistent cross-session Markdown memory, BM25 passage retrieval, MCP server, Web Studio, and multi-agent hooks with zero external dependencies."
 readme = "README.md"
 license = { text = "MIT" }

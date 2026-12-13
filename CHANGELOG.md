@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1] - 2026-12-13
+
+### Fixed
+- **Python 3.11 Compatibility**: Extracted NUL byte offset outside f-string in `my_brain/markdown.py`.
+- **Windows Console UTF-8 Output**: Added UTF-8 stdout/stderr reconfiguration and safe fallback printing in `my_brain/cli.py` so all 10 languages (including Persian, Arabic, Turkish, Chinese, Japanese, Russian) render cleanly on Windows cp1252 terminals.
+- **Cross-Second Idempotency**: Computed `note-create` idempotency request fingerprint from caller-supplied metadata before injecting the auto-generated `updated_at` timestamp, ensuring idempotent retries succeed across second boundaries.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added
